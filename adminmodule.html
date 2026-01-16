@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Model Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background: #f8fafc;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .admin-sidebar {
+            width: 280px;
+            background: #0f172a;
+            color: #f1f5f9;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #334155;
+        }
+
+        .admin-logo {
+            padding: 24px;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .admin-logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .admin-logo-text {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .admin-nav {
+            flex: 1;
+            padding: 24px 0;
+        }
+
+        .admin-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 24px;
+            color: #cbd5e1;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 4px solid transparent;
+        }
+
+        .admin-nav-item:hover {
+            background: #1e293b;
+            color: #fff;
+        }
+
+        .admin-nav-item.active {
+            background: #1e293b;
+            color: #3b82f6;
+            border-left-color: #3b82f6;
+        }
+
+        .admin-nav-item i {
+            width: 20px;
+            font-size: 18px;
+        }
+
+        .admin-nav-item .badge {
+            margin-left: auto;
+            background: #3b82f6;
+            color: white;
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            min-width: 24px;
+            text-align: center;
+        }
+
+        .admin-user {
+            padding: 24px;
+            border-top: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .admin-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .admin-user-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .admin-user-info p {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        /* Main Content */
+        .admin-main {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .admin-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .stat-title {
+            font-size: 14px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+
+        .stat-change {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .stat-change.positive {
+            color: #10b981;
+        }
+
+        .stat-change.negative {
+            color: #ef4444;
+        }
+
+        .admin-content {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+        }
+
+        .content-header {
+            padding: 24px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .content-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        /* Requests Table */
+        .requests-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .requests-table th {
+            text-align: left;
+            padding: 16px 24px;
+            background: #f8fafc;
+            color: #64748b;
+            font-weight: 600;
+            font-size: 14px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .requests-table td {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: top;
+        }
+
+        .request-row:hover {
+            background: #f8fafc;
+        }
+
+        .request-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .user-info p {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .request-models {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .model-tag {
+            background: #f1f5f9;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #475569;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .model-tag.pro {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .model-tag.enterprise {
+            background: #ede9fe;
+            color: #5b21b6;
+        }
+
+        .request-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-approved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .request-details {
+            font-size: 14px;
+            color: #475569;
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .request-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            background: transparent;
+            color: #64748b;
+        }
+
+        .action-btn:hover {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+
+        .action-btn.approve:hover {
+            background: #d1fae5;
+            color: #10b981;
+        }
+
+        .action-btn.reject:hover {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+
+        /* Models Management */
+        .models-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 24px;
+        }
+
+        .model-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .model-card:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 8px 30px rgba(59, 130, 246, 0.1);
+        }
+
+        .model-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .model-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .model-access {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .access-public {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .access-restricted {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .access-premium {
+            background: #ede9fe;
+            color: #5b21b6;
+        }
+
+        .model-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .feature-tag {
+            background: #f1f5f9;
+            padding: 4px 10px;
+            border-radius: 16px;
+            font-size: 12px;
+            color: #475569;
+        }
+
+        .model-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .model-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 52px;
+            height: 28px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #cbd5e1;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #10b981;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+            display: none;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #64748b;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: #f1f5f9;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: border 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .modal-footer {
+            padding: 24px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        /* User Management */
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .users-table th, .users-table td {
+            padding: 16px 24px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .users-table th {
+            background: #f8fafc;
+            color: #64748b;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user-access {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .access-tag {
+            background: #f1f5f9;
+            padding: 4px 10px;
+            border-radius: 16px;
+            font-size: 12px;
+            color: #475569;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 24px;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            font-weight: 500;
+            color: #64748b;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            color: #3b82f6;
+        }
+
+        .tab.active {
+            color: #3b82f6;
+            border-bottom-color: #3b82f6;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Search and Filter */
+        .search-filter {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .search-box {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .filter-select {
+            padding: 12px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 14px;
+            background: white;
+            min-width: 150px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .admin-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .admin-sidebar {
+                width: 80px;
+            }
+            
+            .admin-logo-text, .admin-nav-item span, .admin-user-info {
+                display: none;
+            }
+            
+            .admin-nav-item {
+                justify-content: center;
+                padding: 16px;
+            }
+            
+            .admin-nav-item .badge {
+                display: none;
+            }
+            
+            .admin-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .requests-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .models-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <div class="admin-sidebar">
+            <div class="admin-logo">
+                <div class="admin-logo-icon">
+                    <i class="fas fa-cogs"></i>
+                </div>
+                <div class="admin-logo-text">Admin Panel</div>
+            </div>
+            
+            <div class="admin-nav">
+                <div class="admin-nav-item active" data-tab="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="admin-nav-item" data-tab="requests">
+                    <i class="fas fa-inbox"></i>
+                    <span>Model Requests</span>
+                    <span class="badge">12</span>
+                </div>
+                <div class="admin-nav-item" data-tab="models">
+                    <i class="fas fa-robot"></i>
+                    <span>Models Management</span>
+                </div>
+                <div class="admin-nav-item" data-tab="users">
+                    <i class="fas fa-users"></i>
+                    <span>User Access</span>
+                </div>
+                <div class="admin-nav-item" data-tab="analytics">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Analytics</span>
+                </div>
+                <div class="admin-nav-item" data-tab="settings">
+                    <i class="fas fa-sliders-h"></i>
+                    <span>Settings</span>
+                </div>
+            </div>
+            
+            <div class="admin-user">
+                <div class="admin-avatar">AD</div>
+                <div class="admin-user-info">
+                    <h4>Admin User</h4>
+                    <p>Super Administrator</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="admin-main">
+            <!-- Dashboard Tab -->
+            <div class="tab-content active" id="dashboard">
+                <div class="admin-header">
+                    <h1><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" id="refreshData">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="admin-stats">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Pending Requests</div>
+                            <div class="stat-icon" style="background: #fef3c7; color: #d97706;">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">12</div>
+                        <div class="stat-change positive">+2 from yesterday</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Active Models</div>
+                            <div class="stat-icon" style="background: #dbeafe; color: #1d4ed8;">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">8</div>
+                        <div class="stat-change positive">+1 this week</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Total Users</div>
+                            <div class="stat-icon" style="background: #d1fae5; color: #059669;">
+                                <i class="fas fa-users"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">156</div>
+                        <div class="stat-change positive">+12 this month</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Approval Rate</div>
+                            <div class="stat-icon" style="background: #ede9fe; color: #7c3aed;">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value">68%</div>
+                        <div class="stat-change negative">-5% this month</div>
+                    </div>
+                </div>
+                
+                <div class="admin-content">
+                    <div class="content-header">
+                        <h2><i class="fas fa-history"></i> Recent Activity</h2>
+                        <div class="header-actions">
+                            <button class="btn btn-secondary">View All</button>
+                        </div>
+                    </div>
+                    
+                    <table class="requests-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Requested Models</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="request-row">
+                                <td>
+                                    <div class="request-user">
+                                        <div class="user-avatar">JS</div>
+                                        <div class="user-info">
+                                            <h4>John Smith</h4>
+                                            <p>john@techcorp.com</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="request-models">
+                                        <span class="model-tag enterprise">GPT-5</span>
+                                        <span class="model-tag pro">Claude 4</span>
+                                    </div>
+                                </td>
+                                <td>2023-10-20</td>
+                                <td><span class="request-status status-pending">Pending</span></td>
+                                <td>
+                                    <div class="request-actions">
+                                        <button class="action-btn approve" title="Approve">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                        <button class="action-btn reject" title="Reject">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                        <button class="action-btn" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="request-row">
+                                <td>
+                                    <div class="request-user">
+                                        <div class="user-avatar">SJ</div>
+                                        <div class="user-info">
+                                            <h4>Sarah Johnson</h4>
+                                            <p>sarah@research.org</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="request-models">
+                                        <span class="model-tag pro">Llama 3 Enterprise</span>
+                                    </div>
+                                </td>
+                                <td>2023-10-19</td>
+                                <td><span class="request-status status-approved">Approved</span></td>
+                                <td>
+                                    <div class="request-actions">
+                                        <button class="action-btn" title="Revoke Access">
+                                            <i class="fas fa-lock"></i>
+                                        </button>
+                                        <button class="action-btn" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Requests Tab -->
+            <div class="tab-content" id="requests">
+                <div class="admin-header">
+                    <h1><i class="fas fa-inbox"></i> Model Requests</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary">
+                            <i class="fas fa-filter"></i> Filter
+                        </button>
+                        <button class="btn btn-primary">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="search-filter">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search requests...">
+                    </div>
+                    <select class="filter-select">
+                        <option value="">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="approved">Approved</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                    <select class="filter-select">
+                        <option value="">All Models</option>
+                        <option value="gpt5">GPT-5</option>
+                        <option value="claude4">Claude 4</option>
+                        <option value="gemini">Gemini Ultra</option>
+                    </select>
+                </div>
+                
+                <div class="admin-content">
+                    <div class="content-header">
+                        <h2><i class="fas fa-list"></i> All Requests</h2>
+                        <div class="header-actions">
+                            <button class="btn btn-primary" id="bulkApprove">
+                                <i class="fas fa-check-double"></i> Bulk Approve
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <table class="requests-table">
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox" id="selectAll"></th>
+                                <th>User</th>
+                                <th>Requested Models</th>
+                                <th>Use Case</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="requestsList">
+                            <!-- Requests will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Models Management Tab -->
+            <div class="tab-content" id="models">
+                <div class="admin-header">
+                    <h1><i class="fas fa-robot"></i> Models Management</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" id="addNewModel">
+                            <i class="fas fa-plus"></i> Add New Model
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="tabs">
+                    <div class="tab active" data-model-tab="all">All Models</div>
+                    <div class="tab" data-model-tab="active">Active</div>
+                    <div class="tab" data-model-tab="locked">Locked</div>
+                    <div class="tab" data-model-tab="premium">Premium</div>
+                </div>
+                
+                <div class="models-grid" id="modelsGrid">
+                    <!-- Models will be populated here -->
+                </div>
+            </div>
+            
+            <!-- User Access Tab -->
+            <div class="tab-content" id="users">
+                <div class="admin-header">
+                    <h1><i class="fas fa-users"></i> User Access Management</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-primary">
+                            <i class="fas fa-user-plus"></i> Add User
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="admin-content">
+                    <div class="content-header">
+                        <h2><i class="fas fa-list"></i> All Users</h2>
+                        <div class="header-actions">
+                            <button class="btn btn-secondary">
+                                <i class="fas fa-download"></i> Export List
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <table class="users-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Email</th>
+                                <th>Access Level</th>
+                                <th>Models Access</th>
+                                <th>Last Active</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="request-user">
+                                        <div class="user-avatar">JS</div>
+                                        <div class="user-info">
+                                            <h4>John Smith</h4>
+                                            <p>Admin</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>john@techcorp.com</td>
+                                <td><span class="request-status status-approved">Administrator</span></td>
+                                <td>
+                                    <div class="user-access">
+                                        <span class="access-tag">GPT-4</span>
+                                        <span class="access-tag">Claude 3</span>
+                                        <span class="access-tag">GPT-5</span>
+                                    </div>
+                                </td>
+                                <td>Today</td>
+                                <td>
+                                    <div class="request-actions">
+                                        <button class="action-btn" title="Edit Access">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="action-btn" title="Revoke Access">
+                                            <i class="fas fa-lock"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Request Details Modal -->
+    <div class="modal-overlay" id="requestModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Request Details</h3>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">User Information</label>
+                    <div style="background: #f8fafc; padding: 16px; border-radius: 10px;">
+                        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                            <div class="user-avatar">JS</div>
+                            <div>
+                                <h4 style="margin: 0 0 4px 0;">John Smith</h4>
+                                <p style="margin: 0; color: #64748b;">john@techcorp.com • Data Scientist</p>
+                            </div>
+                        </div>
+                        <p style="margin: 0;"><strong>Company:</strong> TechCorp Inc.</p>
+                        <p style="margin: 8px 0;"><strong>Team Size:</strong> 20 people</p>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Requested Models</label>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <span class="model-tag enterprise">GPT-5</span>
+                        <span class="model-tag pro">Claude 4</span>
+                        <span class="model-tag pro">Gemini Ultra</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Use Case Description</label>
+                    <div style="background: #f8fafc; padding: 16px; border-radius: 10px;">
+                        <p style="margin: 0;">We need GPT-5 for advanced research tasks involving large datasets. Our team works on natural language processing and requires the enhanced reasoning capabilities for analyzing research papers and generating insights.</p>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Required Features</label>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <span class="feature-tag">Large Context Window</span>
+                        <span class="feature-tag">Advanced Reasoning</span>
+                        <span class="feature-tag">Code Generation</span>
+                        <span class="feature-tag">GDPR Compliance</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Timeline & Budget</label>
+                    <div style="background: #f8fafc; padding: 16px; border-radius: 10px;">
+                        <p style="margin: 0 0 8px 0;"><strong>Timeline:</strong> Within 1 week</p>
+                        <p style="margin: 0;"><strong>Budget:</strong> $5,000/month</p>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Admin Decision</label>
+                    <select class="form-control" id="decisionSelect">
+                        <option value="">Select decision</option>
+                        <option value="approve">Approve Request</option>
+                        <option value="reject">Reject Request</option>
+                        <option value="pending">Keep Pending</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Response Message (Optional)</label>
+                    <textarea class="form-control" id="responseMessage" placeholder="Add a message to the user regarding your decision..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelDecision">Cancel</button>
+                <button class="btn btn-primary" id="submitDecision">Submit Decision</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Model Modal -->
+    <div class="modal-overlay" id="addModelModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Add New Model</h3>
+                <button class="modal-close" id="closeAddModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Model Name</label>
+                    <input type="text" class="form-control" id="modelName" placeholder="e.g., GPT-5, Claude 4">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Model Type</label>
+                    <select class="form-control" id="modelType">
+                        <option value="free">Free</option>
+                        <option value="pro">Pro</option>
+                        <option value="enterprise">Enterprise</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Access Level</label>
+                    <select class="form-control" id="modelAccess">
+                        <option value="public">Public (All users)</option>
+                        <option value="restricted">Restricted (Approval required)</option>
+                        <option value="premium">Premium (Paid only)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Model Description</label>
+                    <textarea class="form-control" id="modelDescription" rows="3" placeholder="Describe the model's capabilities..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Features (comma separated)</label>
+                    <input type="text" class="form-control" id="modelFeatures" placeholder="e.g., Large Context, Multimodal, Code Generation">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Model Status</label>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="modelStatus">
+                            <span class="slider"></span>
+                        </label>
+                        <span id="statusText">Enabled</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelAddModel">Cancel</button>
+                <button class="btn btn-primary" id="saveModel">Save Model</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Sample Data
+        const requestsData = [
+            {
+                id: 1,
+                user: { name: "John Smith", email: "john@techcorp.com", avatar: "JS" },
+                models: ["GPT-5", "Claude 4"],
+                useCase: "Advanced research and data analysis",
+                date: "2023-10-20",
+                status: "pending",
+                company: "TechCorp Inc.",
+                role: "Data Scientist",
+                teamSize: "20 people",
+                description: "We need GPT-5 for advanced research tasks involving large datasets.",
+                features: ["Large Context Window", "Advanced Reasoning", "Code Generation"],
+                timeline: "Within 1 week",
+                budget: "$5,000/month"
+            },
+            {
+                id: 2,
+                user: { name: "Sarah Johnson", email: "sarah@research.org", avatar: "SJ" },
+                models: ["Llama 3 Enterprise"],
+                useCase: "Academic research paper analysis",
+                date: "2023-10-19",
+                status: "approved",
+                company: "Research Institute",
+                role: "Research Lead",
+                teamSize: "5 people",
+                description: "Academic research requiring open-source model access.",
+                features: ["Open Source", "Academic License"],
+                timeline: "Within 2 weeks",
+                budget: "$2,000/month"
+            },
+            {
+                id: 3,
+                user: { name: "Mike Chen", email: "mike@startup.ai", avatar: "MC" },
+                models: ["GPT-5", "Gemini Ultra"],
+                useCase: "Product development and prototyping",
+                date: "2023-10-18",
+                status: "rejected",
+                company: "AI Startup",
+                role: "CTO",
+                teamSize: "10 people",
+                description: "Building AI-powered product features.",
+                features: ["Multimodal", "Real-time Processing"],
+                timeline: "Immediately",
+                budget: "$10,000/month"
+            }
+        ];
+
+        const modelsData = [
+            {
+                id: 1,
+                name: "GPT-4 Turbo",
+                type: "pro",
+                access: "public",
+                description: "Most capable GPT-4 model",
+                features: ["128K Context", "Vision", "JSON Mode"],
+                stats: { users: 120, requests: 450 },
+                enabled: true
+            },
+            {
+                id: 2,
+                name: "GPT-5",
+                type: "enterprise",
+                access: "restricted",
+                description: "Next-generation AI model",
+                features: ["1M Context", "Advanced Reasoning", "Multimodal"],
+                stats: { users: 15, requests: 42 },
+                enabled: false
+            },
+            {
+                id: 3,
+                name: "Claude 4",
+                type: "enterprise",
+                access: "restricted",
+                description: "Advanced reasoning capabilities",
+                features: ["500K Context", "Super Reasoning", "API Access"],
+                stats: { users: 8, requests: 28 },
+                enabled: false
+            },
+            {
+                id: 4,
+                name: "Gemini Pro",
+                type: "free",
+                access: "public",
+                description: "Google's multimodal model",
+                features: ["Multimodal", "Code Generation"],
+                stats: { users: 85, requests: 320 },
+                enabled: true
+            },
+            {
+                id: 5,
+                name: "Llama 3 Enterprise",
+                type: "pro",
+                access: "restricted",
+                description: "Open-source enterprise model",
+                features: ["Open Source", "Customizable", "Private Deployment"],
+                stats: { users: 25, requests: 67 },
+                enabled: true
+            }
+        ];
+
+        // Navigation
+        document.querySelectorAll('.admin-nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.admin-nav-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                
+                const tabId = this.getAttribute('data-tab');
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(tabId).classList.add('active');
+                
+                if (tabId === 'requests') {
+                    loadRequests();
+                } else if (tabId === 'models') {
+                    loadModels('all');
+                }
+            });
+        });
+
+        // Model Tabs
+        document.querySelectorAll('[data-model-tab]').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('[data-model-tab]').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                const filter = this.getAttribute('data-model-tab');
+                loadModels(filter);
+            });
+        });
+
+        // Load Requests
+        function loadRequests() {
+            const tbody = document.getElementById('requestsList');
+            tbody.innerHTML = '';
+            
+            requestsData.forEach(request => {
+                const row = document.createElement('tr');
+                row.className = 'request-row';
+                row.setAttribute('data-id', request.id);
+                
+                let modelsHtml = '';
+                request.models.forEach(model => {
+                    const type = model.includes('GPT-5') || model.includes('Claude 4') ? 'enterprise' : 'pro';
+                    modelsHtml += `<span class="model-tag ${type}">${model}</span>`;
+                });
+                
+                row.innerHTML = `
+                    <td><input type="checkbox" class="request-checkbox" value="${request.id}"></td>
+                    <td>
+                        <div class="request-user">
+                            <div class="user-avatar">${request.user.avatar}</div>
+                            <div class="user-info">
+                                <h4>${request.user.name}</h4>
+                                <p>${request.user.email}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td><div class="request-models">${modelsHtml}</div></td>
+                    <td><div class="request-details">${request.useCase}</div></td>
+                    <td>${request.date}</td>
+                    <td><span class="request-status status-${request.status}">${request.status.charAt(0).toUpperCase() + request.status.slice(1)}</span></td>
+                    <td>
+                        <div class="request-actions">
+                            <button class="action-btn approve" title="Approve" onclick="approveRequest(${request.id})">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="action-btn reject" title="Reject" onclick="rejectRequest(${request.id})">
+                                <i class="fas fa-times"></i>
+                            </button>
+                            <button class="action-btn" title="View Details" onclick="viewRequestDetails(${request.id})">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        // Load Models
+        function loadModels(filter = 'all') {
+            const grid = document.getElementById('modelsGrid');
+            grid.innerHTML = '';
+            
+            let filteredModels = modelsData;
+            if (filter === 'locked') {
+                filteredModels = modelsData.filter(model => !model.enabled);
+            } else if (filter === 'active') {
+                filteredModels = modelsData.filter(model => model.enabled);
+            } else if (filter === 'premium') {
+                filteredModels = modelsData.filter(model => model.type === 'enterprise' || model.type === 'pro');
+            }
+            
+            filteredModels.forEach(model => {
+                const card = document.createElement('div');
+                card.className = 'model-card';
+                card.setAttribute('data-id', model.id);
+                
+                let featuresHtml = '';
+                model.features.forEach(feature => {
+                    featuresHtml += `<span class="feature-tag">${feature}</span>`;
+                });
+                
+                card.innerHTML = `
+                    <div class="model-card-header">
+                        <div class="model-name">${model.name}</div>
+                        <span class="model-access access-${model.access}">${model.access.charAt(0).toUpperCase() + model.access.slice(1)}</span>
+                    </div>
+                    <p style="color: #64748b; margin-bottom: 16px; font-size: 14px;">${model.description}</p>
+                    <div class="model-features">${featuresHtml}</div>
+                    <div class="model-stats">
+                        <div class="stat">
+                            <div class="stat-value">${model.stats.users}</div>
+                            <div class="stat-label">Users</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">${model.stats.requests}</div>
+                            <div class="stat-label">Requests</div>
+                        </div>
+                    </div>
+                    <div class="model-actions">
+                        <label class="toggle-switch">
+                            <input type="checkbox" ${model.enabled ? 'checked' : ''} onchange="toggleModel(${model.id}, this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                        <button class="btn btn-secondary" style="padding: 8px 16px;" onclick="editModel(${model.id})">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="btn btn-danger" style="padding: 8px 16px;" onclick="deleteModel(${model.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+
+        // Request Actions
+        function approveRequest(id) {
+            const request = requestsData.find(r => r.id === id);
+            if (request) {
+                request.status = 'approved';
+                loadRequests();
+                showNotification('Request approved successfully!', 'success');
+            }
+        }
+
+        function rejectRequest(id) {
+            const request = requestsData.find(r => r.id === id);
+            if (request) {
+                request.status = 'rejected';
+                loadRequests();
+                showNotification('Request rejected.', 'error');
+            }
+        }
+
+        function viewRequestDetails(id) {
+            const request = requestsData.find(r => r.id === id);
+            if (request) {
+                document.getElementById('requestModal').classList.add('active');
+                // In real app, populate modal with request details
+            }
+        }
+
+        // Model Actions
+        function toggleModel(id, enabled) {
+            const model = modelsData.find(m => m.id === id);
+            if (model) {
+                model.enabled = enabled;
+                const action = enabled ? 'enabled' : 'disabled';
+                showNotification(`Model ${model.name} ${action} successfully!`, 'success');
+                
+                // In real app, send API request to update model status
+                // This would unlock the model for users
+                console.log(`Model ${model.name} ${action}. API call to update backend...`);
+            }
+        }
+
+        function editModel(id) {
+            const model = modelsData.find(m => m.id === id);
+            if (model) {
+                document.getElementById('addModelModal').classList.add('active');
+                // In real app, populate form with model data
+            }
+        }
+
+        function deleteModel(id) {
+            if (confirm('Are you sure you want to delete this model?')) {
+                const index = modelsData.findIndex(m => m.id === id);
+                if (index !== -1) {
+                    modelsData.splice(index, 1);
+                    loadModels('all');
+                    showNotification('Model deleted successfully!', 'success');
+                }
+            }
+        }
+
+        // Modal Controls
+        document.getElementById('closeModal').addEventListener('click', function() {
+            document.getElementById('requestModal').classList.remove('active');
+        });
+
+        document.getElementById('cancelDecision').addEventListener('click', function() {
+            document.getElementById('requestModal').classList.remove('active');
+        });
+
+        document.getElementById('closeAddModal').addEventListener('click', function() {
+            document.getElementById('addModelModal').classList.remove('active');
+        });
+
+        document.getElementById('cancelAddModel').addEventListener('click', function() {
+            document.getElementById('addModelModal').classList.remove('active');
+        });
+
+        // Add New Model
+        document.getElementById('addNewModel').addEventListener('click', function() {
+            document.getElementById('addModelModal').classList.add('active');
+        });
+
+        document.getElementById('saveModel').addEventListener('click', function() {
+            const name = document.getElementById('modelName').value;
+            const type = document.getElementById('modelType').value;
+            const access = document.getElementById('modelAccess').value;
+            const description = document.getElementById('modelDescription').value;
+            const features = document.getElementById('modelFeatures').value;
+            const enabled = document.getElementById('modelStatus').checked;
+            
+            if (!name) {
+                alert('Please enter model name');
+                return;
+            }
+            
+            const newModel = {
+                id: modelsData.length + 1,
+                name: name,
+                type: type,
+                access: access,
+                description: description,
+                features: features.split(',').map(f => f.trim()),
+                stats: { users: 0, requests: 0 },
+                enabled: enabled
+            };
+            
+            modelsData.push(newModel);
+            loadModels('all');
+            document.getElementById('addModelModal').classList.remove('active');
+            showNotification('New model added successfully!', 'success');
+            
+            // Reset form
+            document.getElementById('modelName').value = '';
+            document.getElementById('modelDescription').value = '';
+            document.getElementById('modelFeatures').value = '';
+        });
+
+        // Status toggle text
+        document.getElementById('modelStatus').addEventListener('change', function() {
+            document.getElementById('statusText').textContent = this.checked ? 'Enabled' : 'Disabled';
+        });
+
+        // Notification function
+        function showNotification(message, type = 'success') {
+            // In real app, implement toast notifications
+            alert(message);
+        }
+
+        // Initialize
+        loadRequests();
+        loadModels('all');
+    </script>
+</body>
+</html>
